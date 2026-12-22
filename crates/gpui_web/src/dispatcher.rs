@@ -10,7 +10,6 @@ use web_time::Instant;
 #[cfg(feature = "multithreaded")]
 const MIN_BACKGROUND_THREADS: usize = 2;
 
-#[cfg(feature = "multithreaded")]
 fn shared_memory_supported() -> bool {
     let global = js_sys::global();
     let has_shared_array_buffer =
@@ -148,7 +147,10 @@ impl WebDispatcher {
         #[cfg(feature = "multithreaded")]
         let supports_threads = allow_threads && shared_memory_supported();
         #[cfg(not(feature = "multithreaded"))]
-        let supports_threads = false;
+        let supports_threads = {
+            let _ = allow_threads;
+            false
+        };
 
         if supports_threads {
             main_thread_mailbox.run_waker_loop(browser_window.clone());

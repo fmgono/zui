@@ -18,6 +18,8 @@ test-support = ["gpui/test-support", "gpui_macos/test-support"]
 screen-capture = ["gpui/screen-capture", "gpui_macos/screen-capture", "gpui_windows/screen-capture", "gpui_linux/screen-capture"]
 runtime_shaders = ["gpui_macos/runtime_shaders"]
 wayland = ["gpui_linux/wayland"]
+# Background threads in a browser (see gpui_web's `multithreaded`).
+web-multithreaded = ["gpui_web/multithreaded"]
 x11 = ["gpui_linux/x11"]
 
 [dependencies]

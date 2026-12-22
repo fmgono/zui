@@ -383,10 +383,16 @@ impl WgpuRenderer {
                     })
             };
 
-        let transparent_alpha_mode = pick_alpha_mode(&[
-            wgpu::CompositeAlphaMode::PreMultiplied,
-            wgpu::CompositeAlphaMode::Inherit,
-        ])?;
+        // A browser canvas takes premultiplied alpha, though wgpu's web
+        // backend lists only the opaque mode among its capabilities.
+        let transparent_alpha_mode = if cfg!(target_family = "wasm") {
+            wgpu::CompositeAlphaMode::PreMultiplied
+        } else {
+            pick_alpha_mode(&[
+                wgpu::CompositeAlphaMode::PreMultiplied,
+                wgpu::CompositeAlphaMode::Inherit,
+            ])?
+        };
 
         let opaque_alpha_mode = pick_alpha_mode(&[
             wgpu::CompositeAlphaMode::Opaque,

@@ -100,6 +100,11 @@ impl WebWindow {
         style
             .set_property("height", "100%")
             .map_err(|e| anyhow::anyhow!("Failed to set canvas height style: {e:?}"))?;
+        // Over whatever else the page holds: an embedder may put content of
+        // its own beneath a transparent window.
+        style.set_property("position", "fixed").ok();
+        style.set_property("left", "0").ok();
+        style.set_property("top", "0").ok();
         style
             .set_property("display", "block")
             .map_err(|e| anyhow::anyhow!("Failed to set canvas display style: {e:?}"))?;
@@ -596,7 +601,16 @@ impl PlatformWindow for WebWindow {
         }
     }
 
-    fn set_background_appearance(&self, _background: WindowBackgroundAppearance) {}
+    fn set_background_appearance(&self, background: WindowBackgroundAppearance) {
+        // A window that is not opaque lets what the page holds beneath its
+        // canvas (an embedder's own canvas, say) show through.
+        let transparent = !matches!(background, WindowBackgroundAppearance::Opaque);
+        self.inner
+            .state
+            .borrow_mut()
+            .renderer
+            .update_transparency(transparent);
+    }
 
     fn minimize(&self) {
         log::warn!("WebWindow::minimize is not supported in the browser");

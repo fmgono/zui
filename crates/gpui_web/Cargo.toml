@@ -10,15 +10,18 @@ autoexamples = false
 workspace = true
 
 [features]
-default = ["multithreaded"]
-multithreaded = ["dep:wasm_thread"]
+# Single-threaded by default: it builds on stable Rust and runs without
+# cross-origin isolation. Threads need nightly (wasm atomics, a std built
+# for them) and a page that is cross-origin isolated.
+default = []
+multithreaded = ["dep:wasm_thread", "parking_lot/nightly"]
 
 [lib]
 path = "src/gpui_web.rs"
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 gpui.workspace = true
-parking_lot = { workspace = true, features = ["nightly"] }
+parking_lot.workspace = true
 gpui_wgpu.workspace = true
 http_client.workspace = true
 anyhow.workspace = true
